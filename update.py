@@ -56,13 +56,12 @@ def parse(page):
 def statuses(page):
     words = {"most courses open": "Grotendeels open", "partially open": "Deels open", "temporarily closed": "Tijdelijk dicht",
              "before opening": "Seizoen nog niet gestart", "all courses open": "Alles open", "closed": "Dicht"}
-    res, last = {}, 0
-    for m in re.finditer(r"detail_(\w+?)_en", page):
-        part = text(page[last:m.start()] + ">").lower()
-        last = m.end()
-        hit = [(part.rfind(w), nl) for w, nl in words.items() if w in part]
-        if hit and m[1] in IDS and m[1] not in res and "snow depth" in part:
-            res[m[1]] = max(hit)[1]
+    res = {}
+    for m in re.finditer(r'(?s)<a\b[^>]*detail_(\w+?)_en[^>]*>(.*?)</a>', page):
+        part = text(m[2]).lower()
+        hit = [nl for w, nl in words.items() if w in part]   # langste omschrijvingen staan vooraan
+        if hit and m[1] in IDS and "snow depth" in part:
+            res.setdefault(m[1], hit[0])
     return res
 
 def main():
@@ -82,7 +81,7 @@ def main():
             r = parse(get(f"{BASE}detail_{i}_en/")); r["checked"] = now; r["status"] = st.get(i)
             n = sum(l["s"] in ("OPEN", "OPERATION SLOWED") for l in r.get("lifts", []))
             same = prev.get("peakDay") == now[:10]
-            r.update(open=n, total=len(r.get("lifts", [])), peakDay=now[:10], peak=max(n, prev.get("peak", 0) if same else 0))
+            r.update(open=n, total=len(r.get("lifts", [])), peakDay=now[:10], since=prev.get("since", now) if same else now, peak=max(n, prev.get("peak", 0) if same else 0))
             res[i] = r; good += 1
         except Exception as e:
             print(i, "mislukt:", e)

@@ -42,7 +42,7 @@ const calc=j=>{const h=j.hourly,n=jst();let i=-1;h.time.forEach((t,k)=>{if(t<=n)
  const D=j.daily,ds=D.time.map((d,k)=>({d,s:D.snowfall_sum[k],x:D.temperature_2m_max[k],m:D.temperature_2m_min[k],w:D.wind_gusts_10m_max[k]})).filter(d=>d.d>=n.slice(0,10)&&d.s!=null).slice(0,7);
  return{f,ds,sum:ds.length?ds.reduce((x,d)=>x+d.s,0):null,t:h.temperature_2m[i],g:h.wind_gusts_10m[i],dep:h.snow_depth?.[i]}};
 const E=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ago=t=>{const h=(Date.now()-Date.parse(t.replace(' ','T')+':00+09:00'))/36e5;return h<1?'minder dan een uur geleden':h<48?Math.round(h)+' uur geleden':Math.round(h/24)+' dagen geleden'};
-const NL={OPEN:'Open','OPERATION SLOWED':'Open, langzaam','STAND BY':'Stand-by',HOLD:'Onderbroken',CLOSED:'Dicht'},up=o=>o?.peakDay===jst().slice(0,10)?o.peak:null;
+const NL={OPEN:'Open','OPERATION SLOWED':'Open, langzaam','STAND BY':'Stand-by',HOLD:'Onderbroken',CLOSED:'Dicht'},up=o=>o?.peakDay===jst().slice(0,10)&&(o.peak>0||(o.since?.slice(11)<'10'&&+jst().slice(11,13)>=9))?o.peak:null;
 const draw=()=>{const o=O.resorts?.[sel];const r=R.find(r=>r[0]===sel),c=C[sel]&&calc(C[sel].j);
  $('head').textContent=r[1]+(c?.ds.length?`: ${cm(c.sum)} op komst`:'');
  if(c?.ds.length){const mx=Math.max(20,...c.ds.map(d=>d.s));
@@ -52,15 +52,15 @@ const draw=()=>{const o=O.resorts?.[sel];const r=R.find(r=>r[0]===sel),c=C[sel]&
  $('now').innerHTML=[...(o?.depth!=null?[['Officiële sneeuwhoogte',o.depth+' cm']]:[]),...(o?.fresh!=null?[['Dagsneeuwval, gemeld door het gebied',o.fresh+' cm']]:[]),['Vers, afgelopen 24 uur (model)',cm(c.f)],['Nu op de berg',c.t==null?'–':Math.round(c.t)+' °C'],['Windstoten nu',c.g==null?'–':Math.round(c.g)+' km/u'],...(o?.depth!=null?[]:[['Sneeuwdek volgens model',c.dep==null?'–':Math.round(c.dep*100)+' cm']])].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}
  else{$('sub').textContent=busy?'Weer ophalen…':'Nog geen weergegevens.';for(const i of['bars','lab','now'])$(i).innerHTML=''}
  $('note').textContent=o?[o.status,o.t&&'Sneeuw gemeten '+ago(o.t),o.lt&&'Liften gemeld '+ago(o.lt)].filter(Boolean).join('. ')+'.':'Officiële cijfers nog niet beschikbaar.';
- $('ld').hidden=!o?.lifts?.length;$('ls').textContent=o?`Liften: nu ${o.open} van ${o.total} open`+(up(o)>o.open?`, vandaag maximaal ${up(o)}`:''):'';
+ $('ld').hidden=!o?.lifts?.length;$('ls').textContent=o?`Liften: ${o.open} van ${o.total} open bij de laatste controle`+(up(o)>o.open?`, vandaag maximaal ${up(o)}`:''):'';
  $('lifts').innerHTML=(o?.lifts||[]).map(l=>`<li class="${/^OP/.test(l.s)?'on':''}"><span>${E(l.n)}</span><span>${E(NL[l.s]||l.s)}</span></li>`).join('');
  $('off').href=`https://www.hakubavalley.com/en/weather_en/detail_${sel}_en/`;$('off').textContent=`Officiële pagina ${r[1]}`;
  $('list').innerHTML=R.map(([id,n])=>{const o=O.resorts?.[id];return`<button data-id="${id}" aria-pressed="${id===sel}">${n}<span>${cm(o?.depth)}</span><span>${o?.total&&up(o)!=null?up(o)+' / '+o.total:'–'}</span></button>`}).join('')};
 const load=async()=>{if(busy)return;busy=true;$('msg').textContent='Nieuwste weer ophalen…';
  try{const r=await fetch('data.json?t='+Date.now(),{signal:AbortSignal.timeout(15000)});if(r.ok){O=await r.json();put('off',O)}}catch{}draw();
- const q=await Promise.allSettled(R.map(async([id,,la,lo,el])=>{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&elevation=${el}&hourly=temperature_2m,snowfall,snow_depth,wind_gusts_10m&daily=snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&timezone=Asia%2FTokyo&past_days=2&forecast_days=8`,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const j=await r.json();calc(j);C[id]={at:Date.now(),j}}));
+ const q=await Promise.allSettled(R.map(async([id,,la,lo,el])=>{const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&elevation=${el}&hourly=temperature_2m,snowfall,snow_depth,wind_gusts_10m&daily=snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&timezone=Asia%2FTokyo&past_days=2&forecast_days=8`,go=async()=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return r};const r=await go().catch(()=>new Promise(k=>setTimeout(k,2500)).then(go));const j=await r.json();calc(j);C[id]={at:Date.now(),j}}));
  busy=false;put('wx',C);draw();const bad=q.filter(x=>x.status==='rejected').length,at=C[sel]?.at;
- $('msg').textContent=(bad?'Ophalen lukte niet voor '+(bad===R.length?'alle gebieden':bad+' gebieden')+'. ':'')+(at?'Opgehaald op '+new Date(at).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'Controleer je internetverbinding.')};
+ $('msg').textContent=(bad?'Ophalen lukte niet voor '+(bad===R.length?'alle gebieden':bad+(bad>1?' gebieden':' gebied'))+'. ':'')+(at?'Opgehaald op '+new Date(at).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'Controleer je internetverbinding.')};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;put('sel',sel);draw();scrollTo({top:0,behavior:'smooth'})};
 draw();load();setInterval(load,18e5);addEventListener('online',load);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(C[sel]?.at||0)>6e5)load()});
