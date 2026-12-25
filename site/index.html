@@ -12,11 +12,12 @@ header{background:var(--sky);color:#fff;position:relative;overflow:hidden}header
 #ridge{position:absolute;inset:auto 0 0;width:100%;height:270px}
 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 #bars{height:250px;align-items:end}#bars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;font-size:20px;font-weight:700}
-#bars i{background:#fff;border-radius:50% 50% 0 0/12px 12px 0 0;min-height:3px;margin-top:4px}
+#bars small{font-size:13px;font-weight:500;line-height:1.1}#bars{line-height:1.1}#bars i{background:#fff;border-radius:50% 50% 0 0/12px 12px 0 0;min-height:3px;margin-top:4px}
 #lab{font-size:14px;line-height:1.35;padding-block:10px}#lab b{display:block}
 #now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;background:var(--tint);padding:18px;margin-block:10px}
 #now b{display:block;font-size:28px;line-height:1.15}#now span{font-size:14px;color:var(--soft)}
 .off{display:block;background:var(--red);color:light-dark(#fff,#2a0503);text-decoration:none;font-weight:600;text-align:center;padding:12px;border-radius:6px;margin-block:12px}
+#uitleg{font-size:14px;color:var(--soft)}
 #msg{color:var(--soft);font-size:15px;margin-block:8px 24px}
 #list button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;width:100%;min-height:56px;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:8px;cursor:pointer}
 #list button[aria-pressed=true]{background:var(--tint);font-weight:700}#list span{text-align:right;width:4.8em}
@@ -26,7 +27,7 @@ footer{font-size:14px;color:var(--soft);padding-block:20px 40px}footer a{color:i
 </style></head><body>
 <header><svg id="ridge" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#4f8be2" d="M0 190 90 120 150 150 260 40 330 105 390 70 480 150 590 30 660 95 730 60 840 150 920 105 1000 160V400H0Z"/><path fill="#2f6fd3" d="M0 270C120 210 190 250 300 200S480 260 600 205 820 250 1000 215V400H0Z"/><path fill="#17509f" d="M0 335C160 285 300 325 470 290S800 325 1000 285V400H0Z"/></svg>
 <div class="w"><h1 id="head">Hakuba</h1><p id="sub">Weer ophalen…</p><div id="bars" class="g"></div></div></header>
-<main class="w"><div id="lab" class="g"></div><div id="now"></div>
+<main class="w"><div id="lab" class="g"></div><p id="uitleg">Bovenste temperatuur is het maximum, onderste het minimum.</p><div id="now"></div>
 <p id="note"></p><details id="ld"><summary id="ls"></summary><ul id="lifts"></ul></details>
 <a class="off" id="off">Officiële pagina</a><p id="msg" role="status"></p>
 <h2>Alle gebieden</h2><div class="hd"><b>Tik voor de verwachting</b><span>Sneeuw-<br>hoogte</span><span>Liften vandaag</span></div><div id="list"></div>
@@ -44,10 +45,10 @@ const calc=j=>{const h=j.hourly,n=jst();let i=-1;h.time.forEach((t,k)=>{if(t<=n)
 const E=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ago=t=>{const h=(Date.now()-Date.parse(t.replace(' ','T')+':00+09:00'))/36e5;return h<1?'minder dan een uur geleden':h<48?Math.round(h)+' uur geleden':Math.round(h/24)+' dagen geleden'};
 const NL={OPEN:'Open','OPERATION SLOWED':'Open, langzaam','STAND BY':'Stand-by',HOLD:'Onderbroken',CLOSED:'Dicht'},up=o=>o?.peakDay===jst().slice(0,10)&&(o.peak>0||(o.since?.slice(11)<'10'&&+jst().slice(11,13)>=9))?o.peak:null;
 const draw=()=>{const o=O.resorts?.[sel];const r=R.find(r=>r[0]===sel),c=C[sel]&&calc(C[sel].j);
- $('head').textContent=r[1]+(c?.ds.length?`: ${cm(c.sum)} op komst`:'');
+ $('head').textContent=r[1]+(c?.ds.length?`: ${cm(c.sum)} sneeuw verwacht`:'');
  if(c?.ds.length){const mx=Math.max(20,...c.ds.map(d=>d.s));
- $('sub').textContent=`Verse sneeuw tot en met ${dn(c.ds.at(-1).d,{weekday:'long',day:'numeric',month:'long'})}, rond ${r[4]} m.`;
- $('bars').innerHTML=c.ds.map(d=>`<div>${d.s>0&&d.s<1?'&lt;1':Math.round(d.s)}<i style="height:${d.s/mx*78}%"></i></div>`).join('');
+ $('sub').textContent=`Verwachte sneeuwval per dag, van vandaag tot en met ${dn(c.ds.at(-1).d,{weekday:'long',day:'numeric',month:'long'})}, rond ${r[4]} m hoogte.`;
+ $('bars').innerHTML=c.ds.map(d=>`<div>${d.s>0&&d.s<1?'&lt;1':Math.round(d.s)}<small>cm</small><i style="height:${d.s/mx*72}%"></i></div>`).join('');
  $('lab').innerHTML=c.ds.map(d=>`<div><b>${dn(d.d,{weekday:'short',day:'numeric'})}</b>${Math.round(d.x)}°<br>${Math.round(d.m)}°</div>`).join('');
  $('now').innerHTML=[...(o?.depth!=null?[['Officiële sneeuwhoogte',o.depth+' cm']]:[]),...(o?.fresh!=null?[['Dagsneeuwval, gemeld door het gebied',o.fresh+' cm']]:[]),['Vers, afgelopen 24 uur (model)',cm(c.f)],['Nu op de berg',c.t==null?'–':Math.round(c.t)+' °C'],['Windstoten nu',c.g==null?'–':Math.round(c.g)+' km/u'],...(o?.depth!=null?[]:[['Sneeuwdek volgens model',c.dep==null?'–':Math.round(c.dep*100)+' cm']])].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}
  else{$('sub').textContent=busy?'Weer ophalen…':'Nog geen weergegevens.';for(const i of['bars','lab','now'])$(i).innerHTML=''}
