@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d62c9"><title>Hakuba sneeuw</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1f3d);--ink:light-dark(#0d1b33,#f2f6ff);--soft:light-dark(#4b5b78,#b3c3e2);--line:light-dark(#d3dcec,#2c4674);--sky:light-dark(#1d62c9,#123f8c);--tint:light-dark(#e8effb,#19325f);--red:light-dark(#c8201c,#ff8078)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0;line-height:1.15}p{line-height:1.5}h1{font-size:clamp(32px,7vw,48px)}h2{font-size:26px}
+.w{max-width:900px;margin:auto;padding-inline:18px}
+header{background:var(--sky);color:#fff;position:relative;overflow:hidden}header .w{position:relative;padding-top:24px}
+#ridge{position:absolute;inset:auto 0 0;width:100%;height:270px}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+#bars{height:250px;align-items:end}#bars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;font-size:20px;font-weight:700}
+#bars i{background:#fff;border-radius:50% 50% 0 0/12px 12px 0 0;min-height:3px;margin-top:4px}
+#lab{font-size:14px;line-height:1.35;padding-block:10px}#lab b{display:block}
+#now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;background:var(--tint);padding:18px;margin-block:10px}
+#now b{display:block;font-size:28px;line-height:1.15}#now span{font-size:14px;color:var(--soft)}
+.off{display:block;background:var(--red);color:light-dark(#fff,#2a0503);text-decoration:none;font-weight:600;text-align:center;padding:12px;border-radius:6px;margin-block:12px}
+#msg{color:var(--soft);font-size:15px;margin-block:8px 24px}
+#list button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;width:100%;min-height:56px;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:8px;cursor:pointer}
+#list button[aria-pressed=true]{background:var(--tint);font-weight:700}#list span{text-align:right;width:4.8em}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;font-size:14px;color:var(--soft);padding:10px 8px}.hd span{width:5.4em;text-align:right}
+footer{font-size:14px;color:var(--soft);padding-block:20px 40px}footer a{color:inherit}:focus-visible{outline:3px solid var(--red)}
+#lifts{list-style:none;margin:0 0 20px;padding:0}#lifts li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#lifts .on{font-weight:700}#note{margin-block:12px}summary{min-height:44px;font-weight:600;cursor:pointer;padding-top:10px}
+</style></head><body>
+<header><svg id="ridge" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#4f8be2" d="M0 190 90 120 150 150 260 40 330 105 390 70 480 150 590 30 660 95 730 60 840 150 920 105 1000 160V400H0Z"/><path fill="#2f6fd3" d="M0 270C120 210 190 250 300 200S480 260 600 205 820 250 1000 215V400H0Z"/><path fill="#17509f" d="M0 335C160 285 300 325 470 290S800 325 1000 285V400H0Z"/></svg>
+<div class="w"><h1 id="head">Hakuba</h1><p id="sub">Weer ophalen…</p><div id="bars" class="g"></div></div></header>
+<main class="w"><div id="lab" class="g"></div><div id="now"></div>
+<p id="note"></p><details id="ld"><summary id="ls"></summary><ul id="lifts"></ul></details>
+<a class="off" id="off">Officiële pagina</a><p id="msg" role="status"></p>
+<h2>Alle gebieden</h2><div class="hd"><b>Tik voor de verwachting</b><span>Sneeuw-<br>hoogte</span><span>Liften vandaag</span></div><div id="list"></div>
+<footer><p>Weergegevens: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), berekend door een weermodel. Sneeuwhoogte, dagsneeuwval en liften: <a href="https://www.hakubavalley.com/en/weather_en/">Hakuba Valley</a>, zoals gemeld door de gebieden. Per piste is er geen officiële lijst; de liften laten zien welke delen draaien.</p></footer></main>
+<script>{
+const $=i=>document.getElementById(i),R=[['happo','Happo-One',36.703,137.838,1400],['goryu','Goryu',36.663,137.823,1400],['hakuba47','Hakuba47',36.672,137.826,1300],['tsugaike','Tsugaike',36.76,137.872,1400],['iwatake','Iwatake',36.722,137.852,1200],['cortina','Cortina',36.785,137.885,1200],['norikura','Norikura Onsen',36.778,137.88,1100],['sanosaka','Sanosaka',36.637,137.845,1000],['kashimayari','Kashimayari',36.6,137.815,1200],['jiigatake','Jiigatake',36.56,137.82,1000]];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let O=get('off',{}),C=get('wx',{}),sel=get('sel','happo'),busy=false;if(!R.some(r=>r[0]===sel))sel='happo';
+const jst=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,16),dn=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('nl-NL',{timeZone:'UTC',...o});
+const cm=v=>v==null?'–':(v>0&&v<1?'<1':Math.round(v))+' cm';
+const calc=j=>{const h=j.hourly,n=jst();let i=-1;h.time.forEach((t,k)=>{if(t<=n)i=k});
+ const a=i>=23?h.snowfall.slice(i-23,i+1):[],f=a.length===24&&a.every(v=>v!=null)?a.reduce((x,y)=>x+y,0):null;
+ const D=j.daily,ds=D.time.map((d,k)=>({d,s:D.snowfall_sum[k],x:D.temperature_2m_max[k],m:D.temperature_2m_min[k],w:D.wind_gusts_10m_max[k]})).filter(d=>d.d>=n.slice(0,10)&&d.s!=null).slice(0,7);
+ return{f,ds,sum:ds.length?ds.reduce((x,d)=>x+d.s,0):null,t:h.temperature_2m[i],g:h.wind_gusts_10m[i],dep:h.snow_depth?.[i]}};
+const E=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ago=t=>{const h=(Date.now()-Date.parse(t.replace(' ','T')+':00+09:00'))/36e5;return h<1?'minder dan een uur geleden':h<48?Math.round(h)+' uur geleden':Math.round(h/24)+' dagen geleden'};
+const NL={OPEN:'Open','OPERATION SLOWED':'Open, langzaam','STAND BY':'Stand-by',HOLD:'Onderbroken',CLOSED:'Dicht'},up=o=>o?.peakDay===jst().slice(0,10)?o.peak:null;
+const draw=()=>{const o=O.resorts?.[sel];const r=R.find(r=>r[0]===sel),c=C[sel]&&calc(C[sel].j);
+ $('head').textContent=r[1]+(c?.ds.length?`: ${cm(c.sum)} op komst`:'');
+ if(c?.ds.length){const mx=Math.max(20,...c.ds.map(d=>d.s));
+ $('sub').textContent=`Verse sneeuw tot en met ${dn(c.ds.at(-1).d,{weekday:'long',day:'numeric',month:'long'})}, rond ${r[4]} m.`;
+ $('bars').innerHTML=c.ds.map(d=>`<div>${d.s>0&&d.s<1?'&lt;1':Math.round(d.s)}<i style="height:${d.s/mx*78}%"></i></div>`).join('');
+ $('lab').innerHTML=c.ds.map(d=>`<div><b>${dn(d.d,{weekday:'short',day:'numeric'})}</b>${Math.round(d.x)}°<br>${Math.round(d.m)}°</div>`).join('');
+ $('now').innerHTML=[...(o?.depth!=null?[['Officiële sneeuwhoogte',o.depth+' cm']]:[]),...(o?.fresh!=null?[['Dagsneeuwval, gemeld door het gebied',o.fresh+' cm']]:[]),['Vers, afgelopen 24 uur (model)',cm(c.f)],['Nu op de berg',c.t==null?'–':Math.round(c.t)+' °C'],['Windstoten nu',c.g==null?'–':Math.round(c.g)+' km/u'],...(o?.depth!=null?[]:[['Sneeuwdek volgens model',c.dep==null?'–':Math.round(c.dep*100)+' cm']])].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}
+ else{$('sub').textContent=busy?'Weer ophalen…':'Nog geen weergegevens.';for(const i of['bars','lab','now'])$(i).innerHTML=''}
+ $('note').textContent=o?[o.status,o.t&&'Sneeuw gemeten '+ago(o.t),o.lt&&'Liften gemeld '+ago(o.lt)].filter(Boolean).join('. ')+'.':'Officiële cijfers nog niet beschikbaar.';
+ $('ld').hidden=!o?.lifts?.length;$('ls').textContent=o?`Liften: nu ${o.open} van ${o.total} open`+(up(o)>o.open?`, vandaag maximaal ${up(o)}`:''):'';
+ $('lifts').innerHTML=(o?.lifts||[]).map(l=>`<li class="${/^OP/.test(l.s)?'on':''}"><span>${E(l.n)}</span><span>${E(NL[l.s]||l.s)}</span></li>`).join('');
+ $('off').href=`https://www.hakubavalley.com/en/weather_en/detail_${sel}_en/`;$('off').textContent=`Officiële pagina ${r[1]}`;
+ $('list').innerHTML=R.map(([id,n])=>{const o=O.resorts?.[id];return`<button data-id="${id}" aria-pressed="${id===sel}">${n}<span>${cm(o?.depth)}</span><span>${o?.total&&up(o)!=null?up(o)+' / '+o.total:'–'}</span></button>`}).join('')};
+const load=async()=>{if(busy)return;busy=true;$('msg').textContent='Nieuwste weer ophalen…';
+ try{const r=await fetch('data.json?t='+Date.now(),{signal:AbortSignal.timeout(15000)});if(r.ok){O=await r.json();put('off',O)}}catch{}draw();
+ const q=await Promise.allSettled(R.map(async([id,,la,lo,el])=>{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&elevation=${el}&hourly=temperature_2m,snowfall,snow_depth,wind_gusts_10m&daily=snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&timezone=Asia%2FTokyo&past_days=2&forecast_days=8`,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const j=await r.json();calc(j);C[id]={at:Date.now(),j}}));
+ busy=false;put('wx',C);draw();const bad=q.filter(x=>x.status==='rejected').length,at=C[sel]?.at;
+ $('msg').textContent=(bad?'Ophalen lukte niet voor '+(bad===R.length?'alle gebieden':bad+' gebieden')+'. ':'')+(at?'Opgehaald op '+new Date(at).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'Controleer je internetverbinding.')};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;put('sel',sel);draw();scrollTo({top:0,behavior:'smooth'})};
+draw();load();setInterval(load,18e5);addEventListener('online',load);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(C[sel]?.at||0)>6e5)load()});
+}</script></body></html>
