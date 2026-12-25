@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#1d62c9"><title>Hakuba sneeuw</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1f3d);--ink:light-dark(#0d1b33,#f2f6ff);--soft:light-dark(#4b5b78,#b3c3e2);--line:light-dark(#d3dcec,#2c4674);--sky:light-dark(#1d62c9,#123f8c);--tint:light-dark(#e8effb,#19325f);--red:light-dark(#c8201c,#ff8078)}
+:root{color-scheme:light dark;--cl:light-dark(#8ba3c9,#a9bfe6);--su:light-dark(#f2a900,#ffcb45);--fl:light-dark(#1d62c9,#8fb8ff);--bg:light-dark(#fff,#0c1f3d);--ink:light-dark(#0d1b33,#f2f6ff);--soft:light-dark(#4b5b78,#b3c3e2);--line:light-dark(#d3dcec,#2c4674);--sky:light-dark(#1d62c9,#123f8c);--tint:light-dark(#e8effb,#19325f);--red:light-dark(#c8201c,#ff8078)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;overflow-x:clip}
 h1,h2,p{margin:0;line-height:1.15}p{line-height:1.5}h1{font-size:clamp(32px,7vw,48px)}h2{font-size:26px}
@@ -19,18 +19,23 @@ header{background:var(--sky);color:#fff;position:relative;overflow:hidden}header
 .off{display:block;background:var(--red);color:light-dark(#fff,#2a0503);text-decoration:none;font-weight:600;text-align:center;padding:12px;border-radius:6px;margin-block:12px}
 #uitleg{font-size:14px;color:var(--soft)}
 #msg{color:var(--soft);font-size:15px;margin-block:8px 24px}
-#list button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;width:100%;min-height:56px;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:8px;cursor:pointer}
-#list button[aria-pressed=true]{background:var(--tint);font-weight:700}#list span{text-align:right;width:4.8em}
-.hd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;font-size:14px;color:var(--soft);padding:10px 8px}.hd span{width:5.4em;text-align:right}
+#list button{display:grid;grid-template-columns:minmax(0,1fr) 58px 66px 58px;gap:8px;align-items:center;width:100%;min-height:56px;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:8px;cursor:pointer}
+#list button[aria-pressed=true]{background:var(--tint);font-weight:700}#list span{text-align:right}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) 58px 66px 58px;gap:8px;align-items:end;line-height:1.25;font-size:13px;color:var(--soft);padding:10px 8px}.hd span{text-align:right}
 footer{font-size:14px;color:var(--soft);padding-block:20px 40px}footer a{color:inherit}:focus-visible{outline:3px solid var(--red)}
 #lifts{list-style:none;margin:0 0 20px;padding:0}#lifts li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#lifts .on{font-weight:700}#note{margin-block:12px}summary{min-height:44px;font-weight:600;cursor:pointer;padding-top:10px}
+#wx{margin-block:22px}#wd{margin-top:8px}.d{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.d svg{width:44px;height:44px;grid-row:1/3}.d b{font-size:17px}.d .t{font-weight:700;text-align:right}.d p{font-size:14px;color:var(--soft);line-height:1.35}.d .sn{text-align:right;color:var(--ink)}
+#list small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
 </style></head><body>
 <header><svg id="ridge" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#4f8be2" d="M0 190 90 120 150 150 260 40 330 105 390 70 480 150 590 30 660 95 730 60 840 150 920 105 1000 160V400H0Z"/><path fill="#2f6fd3" d="M0 270C120 210 190 250 300 200S480 260 600 205 820 250 1000 215V400H0Z"/><path fill="#17509f" d="M0 335C160 285 300 325 470 290S800 325 1000 285V400H0Z"/></svg>
 <div class="w"><h1 id="head">Hakuba</h1><p id="sub">Weer ophalen…</p><div id="bars" class="g"></div></div></header>
-<main class="w"><div id="lab" class="g"></div><p id="uitleg">Bovenste temperatuur is het maximum, onderste het minimum.</p><div id="now"></div>
+<main class="w"><div id="lab" class="g"></div><p id="uitleg">Bovenste temperatuur is het maximum, onderste het minimum.</p>
+<div id="now"></div>
+<section id="wx"><h2>Weer komende 5 dagen</h2><div id="wd"></div></section>
+
 <p id="note"></p><details id="ld"><summary id="ls"></summary><ul id="lifts"></ul></details>
 <a class="off" id="off">Officiële pagina</a><p id="msg" role="status"></p>
-<h2>Alle gebieden</h2><div class="hd"><b>Tik voor de verwachting</b><span>Sneeuw-<br>hoogte</span><span>Liften vandaag</span></div><div id="list"></div>
+<h2>Alle gebieden</h2><div class="hd"><b>Tik voor details</b><span>Ligt er nu</span><span>Verwacht 7 dagen</span><span>Liften vandaag</span></div><div id="list"></div>
 <footer><p>Weergegevens: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), berekend door een weermodel. Sneeuwhoogte, dagsneeuwval en liften: <a href="https://www.hakubavalley.com/en/weather_en/">Hakuba Valley</a>, zoals gemeld door de gebieden. Per piste is er geen officiële lijst; de liften laten zien welke delen draaien.</p></footer></main>
 <script>{
 const $=i=>document.getElementById(i),R=[['happo','Happo-One',36.703,137.838,1400],['goryu','Goryu',36.663,137.823,1400],['hakuba47','Hakuba47',36.672,137.826,1300],['tsugaike','Tsugaike',36.76,137.872,1400],['iwatake','Iwatake',36.722,137.852,1200],['cortina','Cortina',36.785,137.885,1200],['norikura','Norikura Onsen',36.778,137.88,1100],['sanosaka','Sanosaka',36.637,137.845,1000],['kashimayari','Kashimayari',36.6,137.815,1200],['jiigatake','Jiigatake',36.56,137.82,1000]];
@@ -40,26 +45,29 @@ const jst=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,16),dn=(d,o)=>ne
 const cm=v=>v==null?'–':(v>0&&v<1?'<1':Math.round(v))+' cm';
 const calc=j=>{const h=j.hourly,n=jst();let i=-1;h.time.forEach((t,k)=>{if(t<=n)i=k});
  const a=i>=23?h.snowfall.slice(i-23,i+1):[],f=a.length===24&&a.every(v=>v!=null)?a.reduce((x,y)=>x+y,0):null;
- const D=j.daily,ds=D.time.map((d,k)=>({d,s:D.snowfall_sum[k],x:D.temperature_2m_max[k],m:D.temperature_2m_min[k],w:D.wind_gusts_10m_max[k]})).filter(d=>d.d>=n.slice(0,10)&&d.s!=null).slice(0,7);
+ const D=j.daily,ds=D.time.map((d,k)=>({d,s:D.snowfall_sum[k],x:D.temperature_2m_max[k],m:D.temperature_2m_min[k],w:D.wind_gusts_10m_max[k],c:D.weather_code?.[k],r:D.rain_sum?.[k]})).filter(d=>d.d>=n.slice(0,10)&&d.s!=null).slice(0,7);
  return{f,ds,sum:ds.length?ds.reduce((x,d)=>x+d.s,0):null,t:h.temperature_2m[i],g:h.wind_gusts_10m[i],dep:h.snow_depth?.[i]}};
 const E=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ago=t=>{const h=(Date.now()-Date.parse(t.replace(' ','T')+':00+09:00'))/36e5;return h<1?'minder dan een uur geleden':h<48?Math.round(h)+' uur geleden':Math.round(h/24)+' dagen geleden'};
 const NL={OPEN:'Open','OPERATION SLOWED':'Open, langzaam','STAND BY':'Stand-by',HOLD:'Onderbroken',CLOSED:'Dicht'},up=o=>o?.peakDay===jst().slice(0,10)&&(o.peak>0||(o.since?.slice(11)<'10'&&+jst().slice(11,13)>=9))?o.peak:null;
+const CL='<path d="M13 33h20a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-1 16Z" fill="var(--cl)"/>',SU='<circle cx="22" cy="22" r="9" fill="var(--su)"/>',dots=(q,f)=>[14,22,30].map((x,i)=>q(x,i%2?41:38,f)).join(''),FL=dots((x,y)=>`<circle cx="${x}" cy="${y}" r="2.2" fill="var(--fl)"/>`),RN=dots((x,y)=>`<path d="m${x+1} ${y-3}-2 6" stroke="var(--fl)" stroke-width="2.4" stroke-linecap="round"/>`);
+const WX=c=>c==null?['Geen weertype bekend',CL]:c===0?['Zonnig',SU]:c===1?['Overwegend zonnig',SU]:c===2?['Half bewolkt','<circle cx="30" cy="14" r="8" fill="var(--su)"/>'+CL]:c===3?['Bewolkt',CL]:c<=48?['Mist',CL]:c<=55?['Motregen',CL+RN]:[56,57,66,67].includes(c)?['IJzel',CL+RN]:c<=65?[c===61?'Lichte regen':c===63?'Regen':'Zware regen',CL+RN]:c<=77?[c===71?'Lichte sneeuw':c===75?'Zware sneeuw':'Sneeuw',CL+FL]:c<=82?['Regenbuien',CL+RN]:c<=86?[c===86?'Zware sneeuwbuien':'Sneeuwbuien',CL+FL]:['Onweer',CL+'<path d="m24 31-6 8h5l-2 6 7-9h-5l3-5Z" fill="var(--su)"/>'];
 const draw=()=>{const o=O.resorts?.[sel];const r=R.find(r=>r[0]===sel),c=C[sel]&&calc(C[sel].j);
  $('head').textContent=r[1]+(c?.ds.length?`: ${cm(c.sum)} sneeuw verwacht`:'');
  if(c?.ds.length){const mx=Math.max(20,...c.ds.map(d=>d.s));
  $('sub').textContent=`Verwachte sneeuwval per dag, van vandaag tot en met ${dn(c.ds.at(-1).d,{weekday:'long',day:'numeric',month:'long'})}, rond ${r[4]} m hoogte.`;
  $('bars').innerHTML=c.ds.map(d=>`<div>${d.s>0&&d.s<1?'&lt;1':Math.round(d.s)}<small>cm</small><i style="height:${d.s/mx*72}%"></i></div>`).join('');
  $('lab').innerHTML=c.ds.map(d=>`<div><b>${dn(d.d,{weekday:'short',day:'numeric'})}</b>${Math.round(d.x)}°<br>${Math.round(d.m)}°</div>`).join('');
+ $('wd').innerHTML=c.ds.slice(0,5).map((d,i)=>{const[t,g]=WX(d.c);return`<div class="d"><svg viewBox="0 0 46 46" aria-hidden="true">${g}</svg><b>${i===0&&d.d===jst().slice(0,10)?'Vandaag':dn(d.d,{weekday:'long',day:'numeric'})}</b><span class="t">${Math.round(d.x)}° / ${Math.round(d.m)}°</span><p>${t}${d.w==null?'':`, windstoten ${Math.round(d.w)} km/u`}${d.r>=.5?`, regen ${Math.round(d.r)} mm`:''}</p><p class="sn">${cm(d.s)} sneeuw</p></div>`}).join('');
  $('now').innerHTML=[...(o?.depth!=null?[['Officiële sneeuwhoogte',o.depth+' cm']]:[]),...(o?.fresh!=null?[['Dagsneeuwval, gemeld door het gebied',o.fresh+' cm']]:[]),['Vers, afgelopen 24 uur (model)',cm(c.f)],['Nu op de berg',c.t==null?'–':Math.round(c.t)+' °C'],['Windstoten nu',c.g==null?'–':Math.round(c.g)+' km/u'],...(o?.depth!=null?[]:[['Sneeuwdek volgens model',c.dep==null?'–':Math.round(c.dep*100)+' cm']])].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}
- else{$('sub').textContent=busy?'Weer ophalen…':'Nog geen weergegevens.';for(const i of['bars','lab','now'])$(i).innerHTML=''}
+ else{$('sub').textContent=busy?'Weer ophalen…':'Nog geen weergegevens.';for(const i of['bars','lab','now','wd'])$(i).innerHTML=''}
  $('note').textContent=o?[o.status,o.t&&'Sneeuw gemeten '+ago(o.t),o.lt&&'Liften gemeld '+ago(o.lt)].filter(Boolean).join('. ')+'.':'Officiële cijfers nog niet beschikbaar.';
  $('ld').hidden=!o?.lifts?.length;$('ls').textContent=o?`Liften: ${o.open} van ${o.total} open bij de laatste controle`+(up(o)>o.open?`, vandaag maximaal ${up(o)}`:''):'';
  $('lifts').innerHTML=(o?.lifts||[]).map(l=>`<li class="${/^OP/.test(l.s)?'on':''}"><span>${E(l.n)}</span><span>${E(NL[l.s]||l.s)}</span></li>`).join('');
  $('off').href=`https://www.hakubavalley.com/en/weather_en/detail_${sel}_en/`;$('off').textContent=`Officiële pagina ${r[1]}`;
- $('list').innerHTML=R.map(([id,n])=>{const o=O.resorts?.[id];return`<button data-id="${id}" aria-pressed="${id===sel}">${n}<span>${cm(o?.depth)}</span><span>${o?.total&&up(o)!=null?up(o)+' / '+o.total:'–'}</span></button>`}).join('')};
+ $('list').innerHTML=R.map(([id,n])=>{const o=O.resorts?.[id];const v=c?.ds?.length?`<small>Vandaag ${cm(c.ds[0].s)}, morgen ${cm(c.ds[1]?.s)}</small>`:'';return`<button data-id="${id}" aria-pressed="${id===sel}"><div>${n}${v}</div><span>${cm(o?.depth)}</span><span>${cm(c?.sum)}</span><span>${o?.total&&up(o)!=null?up(o)+' / '+o.total:'–'}</span></button>`}).join('')};
 const load=async()=>{if(busy)return;busy=true;$('msg').textContent='Nieuwste weer ophalen…';
  try{const r=await fetch('data.json?t='+Date.now(),{signal:AbortSignal.timeout(15000)});if(r.ok){O=await r.json();put('off',O)}}catch{}draw();
- const q=await Promise.allSettled(R.map(async([id,,la,lo,el])=>{const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&elevation=${el}&hourly=temperature_2m,snowfall,snow_depth,wind_gusts_10m&daily=snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&timezone=Asia%2FTokyo&past_days=2&forecast_days=8`,go=async()=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return r};const r=await go().catch(()=>new Promise(k=>setTimeout(k,2500)).then(go));const j=await r.json();calc(j);C[id]={at:Date.now(),j}}));
+ const q=await Promise.allSettled(R.map(async([id,,la,lo,el])=>{const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&elevation=${el}&hourly=temperature_2m,snowfall,snow_depth,wind_gusts_10m&daily=weather_code,rain_sum,snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&timezone=Asia%2FTokyo&past_days=2&forecast_days=8`,go=async()=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return r};const r=await go().catch(()=>new Promise(k=>setTimeout(k,2500)).then(go));const j=await r.json();calc(j);C[id]={at:Date.now(),j}}));
  busy=false;put('wx',C);draw();const bad=q.filter(x=>x.status==='rejected').length,at=C[sel]?.at;
  $('msg').textContent=(bad?'Ophalen lukte niet voor '+(bad===R.length?'alle gebieden':bad+(bad>1?' gebieden':' gebied'))+'. ':'')+(at?'Opgehaald op '+new Date(at).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'Controleer je internetverbinding.')};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;put('sel',sel);draw();scrollTo({top:0,behavior:'smooth'})};
