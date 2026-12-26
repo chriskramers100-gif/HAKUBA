@@ -1,5 +1,5 @@
 """Leest sneeuwhoogte en liftstatus van hakubavalley.com en schrijft site/data.json."""
-import datetime as dt, html, json, os, re, sys, time, urllib.parse, urllib.request
+import datetime as dt, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 BASE = os.environ.get("HV_BASE", "https://www.hakubavalley.com/en/weather_en/")
 IDS = "happo goryu hakuba47 tsugaike iwatake cortina norikura sanosaka kashimayari jiigatake".split()
 DATE = re.compile(r"(20\d\d)/(\d\d)/(\d\d)\s+(\d\d:\d\d)")
@@ -64,10 +64,65 @@ def statuses(page):
             res.setdefault(m[1], hit[0])
     return res
 
+# Webcams: gebied, naam, bekend YouTube-adres, officiële pagina en de tekst die daar vlak voor de speler staat.
+G, K = "https://www.hakubaescal.com/winter/live/", "https://www.kashimayari.net/snow/fields/"
+H = "https://www.happo-one.jp/gelande/livecamera"
+CAMS = [
+    ("happo", "Usagidaira, halverwege de berg", "9ej1bDX8Kd8", H, None),
+    ("happo", "Gondelstation", "hMY3VnL4Pyk", H, None),
+    ("happo", "Uitzicht op Happo-One", "21HCv58C99o", H, None),
+    ("happo", "Parkeerplaats 3", "BHo4tHKIDow", H, None),
+    ("goryu", "Gondelstation Toomi", "Bvd_ywu_GXo", G, "ゴンドラとおみ駅"),
+    ("goryu", "Iimori", "OCg2s_pgl0Q", G, "いいもりベースセンター"),
+    ("goryu", "Ingang Escal Plaza", "A9Ppm0hZ9js", G, "エスカルプラザ玄関"),
+    ("goryu", "Parkeerplaats 2", "SOUN3HgDiSU", G, "第2駐車場"),
+    ("hakuba47", "Pistes Hakuba47", "nzJj0EZxMqg", None, None),
+    ("iwatake", "Pistes Iwatake", "e3EliJKC6z8", None, None),
+    ("tsugaike", "Centrale parkeerplaats", "2yuXHxRIBBY", "https://www.tsugaike.gr.jp/livecamera", "中央駐車場"),
+    ("sanosaka", "Pistes Sanosaka", "XuxdWTzEn8s", "https://sanosaka.jp/", None),
+    ("kashimayari", "Top van de berg", "p7wHPjWmDSc", K, "ライブカメラ：山頂"),
+    ("kashimayari", "Centrale piste", "4F0Y_9SO3-0", K, "ライブカメラ：中央ゲレンデ"),
+]
+
+def video(vid):
+    """Geeft de titel als de video bestaat en buiten YouTube afgespeeld mag worden."""
+    d = json.loads(get("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=" + vid))
+    return d.get("title") if d.get("author_name") else None
+
+def webcams(old):
+    pages, out = {}, {}
+    prev = {(i, c["n"]): c["v"] for i, cs in old.items() for c in cs}
+    for area, name, vid, page, mark in CAMS:
+        tries = [prev.get((area, name)), vid]
+        if page and mark:
+            try:
+                if page not in pages:
+                    pages[page] = get(page)
+                p = pages[page]
+                at = p.rfind(mark)
+                m = re.search(r"(?:embed/|watch\?v=|youtu\.be/)([\w-]{11})(?![\w-])", p[at:at + 3000]) if at >= 0 else None
+                if m:
+                    tries.insert(0, m[1])
+            except Exception as e:
+                print("Camerapagina mislukt:", page, e)
+        for v in dict.fromkeys(t for t in tries if t):
+            try:
+                if video(v):
+                    out.setdefault(area, []).append({"n": name, "v": v}); break
+            except urllib.error.HTTPError as e:
+                if e.code not in (400, 401, 403, 404):   # storing bij YouTube: camera laten staan
+                    out.setdefault(area, []).append({"n": name, "v": v}); break
+            except Exception:
+                out.setdefault(area, []).append({"n": name, "v": v}); break
+        else:
+            print("Camera niet beschikbaar:", area, name)
+        time.sleep(float(os.environ.get("PAUSE", "2")) / 4)
+    return out
+
 def main():
-    old = {}
+    old = {}; cams = {}
     try:
-        old = json.loads(get(os.environ["OLD_DATA"]))["resorts"]
+        d = json.loads(get(os.environ["OLD_DATA"])); old = d["resorts"]; cams = d.get("cams", {})
     except Exception as e:
         print("Geen vorige gegevens:", e)
     try:
@@ -97,7 +152,12 @@ def main():
         time.sleep(float(os.environ.get("PAUSE", "2")))
     if not good:
         sys.exit("Niets kunnen uitlezen; de vorige versie blijft online staan.")
-    json.dump({"checked": now, "resorts": res}, open("site/data.json", "w"), ensure_ascii=False)
+    try:
+        cams = webcams(cams)
+    except Exception as e:
+        print("Webcams mislukt:", e)
+    print(sum(map(len, cams.values())), "webcams")
+    json.dump({"checked": now, "resorts": res, "cams": cams}, open("site/data.json", "w"), ensure_ascii=False)
     print(good, "van", len(IDS), "gebieden bijgewerkt")
 
 if __name__ == "__main__":
