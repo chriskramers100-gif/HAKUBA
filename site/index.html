@@ -26,17 +26,28 @@ footer{font-size:14px;color:var(--soft);padding-block:20px 40px}footer a{color:i
 #lifts{list-style:none;margin:0 0 20px;padding:0}#lifts li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#lifts .on{font-weight:700}#note{margin-block:12px}summary{min-height:44px;font-weight:600;cursor:pointer;padding-top:10px}
 #wx{margin-block:22px}#wd{margin-top:8px}.d{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.d svg{width:44px;height:44px;grid-row:1/3}.d b{font-size:17px}.d .t{font-weight:700;text-align:right}.d p{font-size:14px;color:var(--soft);line-height:1.35}.d .sn{text-align:right;color:var(--ink)}
 #list small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+#rad{margin-block:22px}#rs{margin-block:6px 10px}#map{position:relative;height:340px;overflow:hidden;background:#dfe6ea;border-radius:6px}#map div{position:absolute;inset:0}#map img{position:absolute;max-width:none;user-select:none;pointer-events:none}
+#map .fr{opacity:.72;visibility:hidden}#map .fr.on{visibility:visible}#map .fr img{image-rendering:pixelated}
+#map i{position:absolute;width:9px;height:9px;margin:-5px;border-radius:50%;background:#0d1b33;border:2px solid #fff;box-sizing:content-box}#map i.me{width:13px;height:13px;margin:-8px;background:#c8201c}#map em{position:absolute;font:700 14px system-ui,sans-serif;color:#0d1b33;background:#fff;padding:2px 7px;border-radius:4px;transform:translate(14px,-50%);white-space:nowrap}
+.rc{display:flex;gap:8px;align-items:center;margin-top:10px}.rc button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}.rc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.rc input{flex:1;height:44px;accent-color:var(--red)}
+#rt{font-weight:700;margin-top:6px}#rb{display:flex;align-items:flex-end;gap:3px;height:54px;margin-top:14px;border-bottom:1px solid var(--line)}#rb i{flex:1;background:var(--fl);min-height:2px}#rl{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+#leg{display:flex;font-size:13px;margin-top:12px}#leg span{flex:1;border-top:10px solid;padding-top:3px}.kl{font-size:14px;color:var(--soft);margin-top:8px}
 </style></head><body>
 <header><svg id="ridge" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#4f8be2" d="M0 190 90 120 150 150 260 40 330 105 390 70 480 150 590 30 660 95 730 60 840 150 920 105 1000 160V400H0Z"/><path fill="#2f6fd3" d="M0 270C120 210 190 250 300 200S480 260 600 205 820 250 1000 215V400H0Z"/><path fill="#17509f" d="M0 335C160 285 300 325 470 290S800 325 1000 285V400H0Z"/></svg>
 <div class="w"><h1 id="head">Hakuba</h1><p id="sub">Weer ophalen…</p><div id="bars" class="g"></div></div></header>
 <main class="w"><div id="lab" class="g"></div><p id="uitleg">Bovenste temperatuur is het maximum, onderste het minimum.</p>
 <div id="now"></div>
+<section id="rad"><h2>Buienradar</h2><p id="rs" role="status">Radar laden…</p><div id="map" role="img" aria-label="Neerslagradar rond het gekozen gebied"></div>
+<p id="rt"></p><div class="rc"><button id="pl" type="button">Afspelen</button><input id="sl" type="range" min="0" max="0" value="0" aria-label="Tijdstip van de radar"></div>
+<div class="rc"><button id="z10" type="button" aria-pressed="true">Vallei</button><button id="z8" type="button" aria-pressed="false">Regio</button></div>
+<div id="rb" aria-hidden="true"></div><div id="rl"><span>Nu</span><span>+30 min</span><span>+1 uur</span></div>
+<div id="leg"><span style="border-color:#c9c9f0">&lt;1</span><span style="border-color:#a0d2ff">1–5</span><span style="border-color:#218cff">5–10</span><span style="border-color:#0041ff">10–20</span><span style="border-color:#faf500">20+</span></div><p class="kl">Neerslag in mm per uur. Bij vorst is 1 mm ongeveer 1 cm sneeuw. In de bergen kan de radar lichte sneeuw missen.</p></section>
 <section id="wx"><h2>Weer komende 5 dagen</h2><div id="wd"></div></section>
 
 <p id="note"></p><details id="ld"><summary id="ls"></summary><ul id="lifts"></ul></details>
 <a class="off" id="off">Officiële pagina</a><p id="msg" role="status"></p>
 <h2>Alle gebieden</h2><div class="hd"><b>Tik voor details</b><span>Ligt er nu</span><span>Verwacht 7 dagen</span><span>Liften vandaag</span></div><div id="list"></div>
-<footer><p>Weergegevens: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), berekend door een weermodel. Sneeuwhoogte, dagsneeuwval en liften: <a href="https://www.hakubavalley.com/en/weather_en/">Hakuba Valley</a>, zoals gemeld door de gebieden. Per piste is er geen officiële lijst; de liften laten zien welke delen draaien.</p></footer></main>
+<footer><p>Weergegevens: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), berekend door een weermodel. Sneeuwhoogte, dagsneeuwval en liften: <a href="https://www.hakubavalley.com/en/weather_en/">Hakuba Valley</a>, zoals gemeld door de gebieden. Radar: <a href="https://www.jma.go.jp/bosai/nowc/">Japan Meteorological Agency</a>, bewerkt tot kaartbeeld. Kaart: <a href="https://maps.gsi.go.jp/development/ichiran.html">GSI Japan</a>. Per piste is er geen officiële lijst; de liften laten zien welke delen draaien.</p></footer></main>
 <script>{
 const $=i=>document.getElementById(i),R=[['happo','Happo-One',36.703,137.838,1400],['goryu','Goryu',36.663,137.823,1400],['hakuba47','Hakuba47',36.672,137.826,1300],['tsugaike','Tsugaike',36.76,137.872,1400],['iwatake','Iwatake',36.722,137.852,1200],['cortina','Cortina',36.785,137.885,1200],['norikura','Norikura Onsen',36.778,137.88,1100],['sanosaka','Sanosaka',36.637,137.845,1000],['kashimayari','Kashimayari',36.6,137.815,1200],['jiigatake','Jiigatake',36.56,137.82,1000]];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -70,7 +81,37 @@ const load=async()=>{if(busy)return;busy=true;$('msg').textContent='Nieuwste wee
  const q=await Promise.allSettled(R.map(async([id,,la,lo,el])=>{const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&elevation=${el}&hourly=temperature_2m,snowfall,snow_depth,wind_gusts_10m&daily=weather_code,rain_sum,snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&timezone=Asia%2FTokyo&past_days=2&forecast_days=8`,go=async()=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return r};const r=await go().catch(()=>new Promise(k=>setTimeout(k,2500)).then(go));const j=await r.json();calc(j);C[id]={at:Date.now(),j}}));
  busy=false;put('wx',C);draw();const bad=q.filter(x=>x.status==='rejected').length,at=C[sel]?.at;
  $('msg').textContent=(bad?'Ophalen lukte niet voor '+(bad===R.length?'alle gebieden':bad+(bad>1?' gebieden':' gebied'))+'. ':'')+(at?'Opgehaald op '+new Date(at).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'Controleer je internetverbinding.')};
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;put('sel',sel);draw();scrollTo({top:0,behavior:'smooth'})};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;put('sel',sel);draw();if(F.length){map();text(++rid)}scrollTo({top:0,behavior:'smooth'})};
+// Buienradar: metingen (N1) en verwachting tot een uur (N2) van JMA. JMA heeft alleen tegels op zoom 4, 6, 8 en 10.
+const JM='https://www.jma.go.jp/bosai/jmatile/data/nowc/',PAL=[[242,242,255],[160,210,255],[33,140,255],[0,65,255],[250,245,0],[255,153,0],[255,40,0],[180,0,104]],LV=['droog','zeer lichte neerslag','lichte neerslag','matige neerslag','zware neerslag','zeer zware neerslag'];
+let F=[],now=0,fi=0,rz=10,tm=null,rid=0,rAt=0,seen=false;
+const px=(la,lo,z)=>{const n=256*2**z,a=la*Math.PI/180;return[(lo+180)/360*n,(1-Math.asinh(Math.tan(a))/Math.PI)/2*n]};
+const clk=t=>new Date(Date.UTC(+t.slice(0,4),t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10)+9,+t.slice(10,12))).toISOString().slice(11,16);
+const tu=(f,z,x,y)=>`${JM}${f.basetime}/none/${f.validtime}/surf/hrpns/${z}/${x}/${y}.png`;
+const tiles=(url,z,size,cx,cy,W,H)=>{const L=cx-W/2,T=cy-H/2;let h='';for(let x=Math.floor(L/size);x*size<L+W;x++)for(let y=Math.floor(T/size);y*size<T+H;y++)h+=`<img alt="" src="${url(z,x,y)}" style="left:${Math.round(x*size-L)}px;top:${Math.round(y*size-T)}px;width:${size}px;height:${size}px" onerror="this.remove()">`;return h};
+const show=i=>{fi=i;$('sl').value=i;document.querySelectorAll('#map .fr').forEach((e,k)=>e.classList.toggle('on',k===i));const f=F[i];if(f)$('rt').textContent=`${clk(f.validtime)} in Japan, ${i<now?'gemeten':i===now?'laatste meting':'verwacht'}`};
+const stop=()=>{clearInterval(tm);tm=null;$('pl').textContent='Afspelen'};
+const map=()=>{const r=R.find(r=>r[0]===sel),W=$('map').clientWidth,H=$('map').clientHeight,[cx,cy]=px(r[2],r[3],rz);
+ $('map').innerHTML=`<div>${tiles((z,x,y)=>`https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${x}/${y}.png`,rz+1,128,cx,cy,W,H)}</div>`+F.map(f=>`<div class="fr">${tiles((z,x,y)=>tu(f,z,x,y),rz,256,cx,cy,W,H)}</div>`).join('')+'<div>'+R.map(q=>{const[a,b]=px(q[2],q[3],rz),me=q[0]===sel;return rz===10||me?`<i class="${me?'me':''}" style="left:${a-cx+W/2}px;top:${b-cy+H/2}px"></i>`:''}).join('')+`<em style="left:${W/2}px;top:${H/2}px">${r[1]}</em></div>`;
+ for(const z of[10,8])$('z'+z).setAttribute('aria-pressed',rz===z);show(Math.min(fi,F.length-1))};
+const level=(f,r)=>new Promise((ok,no)=>{const[a,b]=px(r[2],r[3],10),im=new Image;im.crossOrigin='anonymous';im.onerror=no;im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.drawImage(im,Math.floor(a%256),Math.floor(b%256),1,1,0,0,1,1);const[R1,G1,B1,A]=g.getImageData(0,0,1,1).data;if(A<50)return ok(0);let m=1e9,k=0;PAL.forEach((q,i)=>{const e=(q[0]-R1)**2+(q[1]-G1)**2+(q[2]-B1)**2;if(e<m){m=e;k=i}});ok(k+1)}catch(e){no(e)}};im.src=tu(f,10,Math.floor(a/256),Math.floor(b/256))+'?c'});
+const text=async id=>{const r=R.find(r=>r[0]===sel),fs=F.slice(now);$('rs').textContent=`Radar bij ${r[1]} uitlezen…`;$('rb').innerHTML='';
+ const q=await Promise.allSettled(fs.map(f=>level(f,r)));if(id!==rid)return;
+ const v=q.map(x=>x.status==='fulfilled'?x.value:null),n=v[0];
+ if(n==null){$('rs').textContent=`Radarbeeld van ${clk(fs[0].validtime)}. De waarde bij ${r[1]} was niet uit te lezen.`;return}
+ const w=k=>LV[Math.min(k,5)],ch=v.findIndex((k,i)=>i&&k!=null&&(k>0)!==(n>0)),full=v.every(k=>k!=null);
+ $('rs').textContent=`${r[1]} om ${clk(fs[0].validtime)}: ${w(n)}. `+(ch>0?`Rond ${clk(fs[ch].validtime)} ${n>0?'wordt het droog':'begint er neerslag'}.`:v.length<2||!full?'':n>0?'Het blijft het komende uur doorgaan.':'Het blijft het komende uur droog.');
+ $('rb').innerHTML=v.map(k=>`<i style="height:${k?Math.min(100,k*20):0}%"></i>`).join('')};
+const radar=async()=>{const id=++rid;try{const[a,b]=await Promise.all(['N1','N2'].map(async n=>{const r=await fetch(`${JM}targetTimes_${n}.json?t=${Date.now()}`,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return(await r.json()).filter(f=>f.elements.includes('hrpns')&&/^\d{14}$/.test(f.basetime+'')&&/^\d{14}$/.test(f.validtime+'')).sort((x,y)=>x.validtime<y.validtime?-1:1)}));
+ if(id!==rid)return;if(!a.length)throw 0;const last=a.at(-1);
+ const keep=tm!==null;F=[...a.slice(-13).filter((f,i,l)=>(l.length-1-i)%2===0),...b.filter(f=>f.validtime>last.validtime)];now=F.indexOf(last);rAt=Date.now();$('sl').max=F.length-1;if(!keep)fi=now;map();await text(id)}
+ catch{if(id===rid)$('rs').textContent=F.length?'Radar vernieuwen lukte niet. Je ziet het vorige beeld.':'De radar is nu niet bereikbaar. Probeer het later opnieuw.'}};
+$('sl').oninput=e=>{stop();show(+e.target.value)};
+$('pl').onclick=()=>{if(tm!==null)return stop();if(!F.length)return;$('pl').textContent='Stoppen';if(fi>=F.length-1)show(0);tm=setInterval(()=>show((fi+1)%F.length),450)};
+for(const z of[10,8])$('z'+z).onclick=()=>{rz=z;if(F.length)map()};
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();seen=true;radar()}},{rootMargin:'400px'}).observe($('rad'));
+setInterval(()=>{if(seen&&!document.hidden&&Date.now()-rAt>29e4)radar()},6e4);
+let mw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==mw&&F.length){mw=innerWidth;map()}});
 draw();load();setInterval(load,18e5);addEventListener('online',load);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(C[sel]?.at||0)>6e5)load()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-(C[sel]?.at||0)>6e5)load();if(seen&&Date.now()-rAt>29e4)radar()});
 }</script></body></html>
