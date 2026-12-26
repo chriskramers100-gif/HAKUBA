@@ -67,6 +67,7 @@ footer{padding-top:30px}
 </style>
 <style>
 /* tabbladen en nieuwe onderdelen */
+:root{--mo:light-dark(#6f86b5,#e4ebfb)}
 [hidden]{display:none!important}body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pk{display:inline-flex;align-items:center;gap:8px;font-size:15px;margin-bottom:12px}.pk select,.so select{font:700 17px system-ui,sans-serif;min-height:44px;border:0;border-radius:10px;padding:0 12px;color:var(--ink);background:linear-gradient(var(--card),var(--card2));box-shadow:var(--up)}.so select{font-size:16px}
 body:not([data-t=vandaag]) :is(#head,#sub,#bars){display:none}body:not([data-t=vandaag]) header .w{padding-bottom:34px}body:not([data-t=vandaag]) #ridge{height:120px}body:not([data-t=vandaag]) main{padding-top:14px}
@@ -132,7 +133,8 @@ const facts=id=>{const o=O.resorts?.[id],j=C[id]?.j,c=j&&calc(j),P=plan();let f=
  if(j){const H=j.hourly;if(!P.nu){const a=H.time.indexOf(today()+'T16:00'),b=H.time.indexOf(P.d+'T09:00'),v=a>=0&&b>a?H.snowfall.slice(a+1,b+1):[];f=v.length&&v.every(x=>x!=null)?v.reduce((x,y)=>x+y,0):null}
   H.time.forEach((t,i)=>{if(t.slice(0,10)===P.d&&t.slice(11,13)>='08'&&t.slice(11,13)<='16'&&(!P.nu||+t.slice(11,13)>=hr())&&H.wind_gusts_10m[i]>(g??-1)){g=H.wind_gusts_10m[i];gt=t.slice(11,16)}})}
  const l=lifts(o);return{id,o,c,f,g,gt,l,score:l>0&&f!=null?40*Math.min(f,30)/30+35*Math.min(l,10)/10+15*Math.min(o.depth||0,150)/150-(g>=70?25:g>=50?10:0):null}};
-const hc=v=>v==null?'–':v<.05?'0':v<1?v.toFixed(1).replace('.',','):String(Math.round(v));
+const ni=(h,g)=>h>=17||h<7?g.replace(SU,MO).replace('<circle cx="30" cy="14" r="8" fill="var(--su)"/>','<path d="M32 5a9 9 0 1 0 7 13 8 8 0 0 1-7-13Z" fill="var(--mo)"/>'):g,MO='<path d="M25 11a12 12 0 1 0 10 17 10 10 0 0 1-10-17Z" fill="var(--mo)"/>';
+const hc=v=>v==null?'–':v<.05?'0':v<.95?v.toFixed(1).replace('.',','):String(Math.round(v));
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.600l6.300-.8Z"/></svg>';
 const draw=()=>{const o=O.resorts?.[sel];const r=R.find(r=>r[0]===sel),c=C[sel]&&calc(C[sel].j),P=plan(),A=R.map(q=>facts(q[0])),me=A.find(a=>a.id===sel),nm=id=>R.find(q=>q[0]===id)[1],dag=P.nu?'vandaag':'morgen';
  $('pick').innerHTML=R.map(q=>`<option value="${q[0]}"${q[0]===sel?' selected':''}>${q[1]}</option>`).join('');
@@ -143,7 +145,7 @@ const draw=()=>{const o=O.resorts?.[sel];const r=R.find(r=>r[0]===sel),c=C[sel]&
  $('lab').innerHTML=c.ds.map(d=>`<div><b>${dn(d.d,{weekday:'short',day:'numeric'})}</b></div>`).join('');
  $('wd').innerHTML=c.ds.map(d=>{const[t,g]=WX(d.c);return`<div class="d"><svg viewBox="0 0 46 46" aria-hidden="true">${g}</svg><b>${d.d===today()?'Vandaag':dn(d.d,{weekday:'long',day:'numeric'})}</b><span class="t">${Math.round(d.x)}° / ${Math.round(d.m)}°</span><p>${t}${d.w==null?'':`, windstoten ${Math.round(d.w)} km/u`}${d.r>=.5?`, regen ${Math.round(d.r)} mm`:''}</p><p class="sn">${cm(d.s)} sneeuw</p></div>`}).join('');
  const H=C[sel].j.hourly,i0=Math.max(0,H.time.findIndex(t=>t>jst()));
- $('hr').innerHTML=H.time.slice(i0,i0+36).map((t,k)=>{const i=i0+k,g=H.wind_gusts_10m[i],n=t.slice(11,13)==='00';return`<div${n?' class="nd"':''}><b>${n?dn(t.slice(0,10),{weekday:'short'}):t.slice(11,16)}</b><svg viewBox="0 0 46 46" aria-hidden="true">${WX(H.weather_code?.[i])[1]}</svg><strong>${H.temperature_2m[i]==null?'–':Math.round(H.temperature_2m[i])+'°'}</strong>${hc(H.snowfall[i])} cm<br><em${g>=50?' class="hv"':''}>${g==null?'–':Math.round(g)} km/u</em></div>`}).join('');
+ $('hr').innerHTML=H.time.slice(i0,i0+36).map((t,k)=>{const i=i0+k,g=H.wind_gusts_10m[i],n=t.slice(11,13)==='00';return`<div${n?' class="nd"':''}><b>${n?dn(t.slice(0,10),{weekday:'short'}):t.slice(11,16)}</b><svg viewBox="0 0 46 46" aria-hidden="true">${ni(+t.slice(11,13),WX(H.weather_code?.[i])[1])}</svg><strong>${H.temperature_2m[i]==null?'–':Math.round(H.temperature_2m[i])+'°'}</strong>${hc(H.snowfall[i])} cm<br><em${g>=50?' class="hv"':''}>${g==null?'–':Math.round(g)} km/u</em></div>`}).join('');
  // Eén cijfer voor verse sneeuw: de melding van het gebied als die van de laatste 24 uur is, anders het model.
  const vers=o?.fresh!=null&&o.t&&Date.now()-Date.parse(o.t.replace(' ','T')+':00+09:00')<864e5;
  $('now').innerHTML=[o?.depth!=null?['Sneeuwhoogte, gemeld door het gebied',o.depth+' cm']:['Sneeuwdek volgens het weermodel',c.dep==null?'–':Math.round(c.dep*100)+' cm'],vers?[`Verse sneeuw, ${ago(o.t)} gemeld. Weermodel: ${cm(c.f)}`,o.fresh+' cm']:['Verse sneeuw in 24 uur, volgens het weermodel',cm(c.f)],['Nu op de berg',c.t==null?'–':Math.round(c.t)+' °C'],['Windstoten nu',c.g==null?'–':Math.round(c.g)+' km/u']].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}
