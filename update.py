@@ -65,7 +65,7 @@ def statuses(page):
     return res
 
 # Webcams: gebied, naam, bekend YouTube-adres, officiële pagina en de tekst die daar vlak voor de speler staat.
-G, K = "https://www.hakubaescal.com/winter/live/", "https://www.kashimayari.net/snow/fields/"
+G, K = "https://www.hakubagoryu.jp/live-camera/", "https://www.kashimayari.net/snow/fields/"
 H = "https://www.happo-one.jp/gelande/livecamera"
 CAMS = [
     ("happo", "Usagidaira, halverwege de berg", "9ej1bDX8Kd8", H, None),
@@ -97,6 +97,7 @@ def webcams(old):
         if page and mark:
             try:
                 if page not in pages:
+                    pages[page] = ""   # bij een storing niet voor elke camera opnieuw wachten
                     pages[page] = get(page)
                 p = pages[page]
                 at = p.rfind(mark)
