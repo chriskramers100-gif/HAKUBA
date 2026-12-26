@@ -31,7 +31,7 @@ footer{font-size:14px;color:var(--soft);padding-block:20px 40px}footer a{color:i
 #map i{position:absolute;width:9px;height:9px;margin:-5px;border-radius:50%;background:#0d1b33;border:2px solid #fff;box-sizing:content-box}#map i.me{width:13px;height:13px;margin:-8px;background:#c8201c}#map em{position:absolute;font:700 14px system-ui,sans-serif;color:#0d1b33;background:#fff;padding:2px 7px;border-radius:4px;transform:translate(14px,-50%);white-space:nowrap}
 .rc{display:flex;gap:8px;align-items:center;margin-top:10px}.rc button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}.rc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.rc input{flex:1;height:44px;accent-color:var(--red)}
 #rt{font-weight:700;margin-top:6px}#rb{display:flex;align-items:flex-end;gap:3px;height:54px;margin-top:14px;border-bottom:1px solid var(--line)}#rb i{flex:1;background:var(--fl);min-height:2px}#rl{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
-#leg{display:flex;font-size:13px;margin-top:12px}#leg span{flex:1;border-top:10px solid;padding-top:3px}.kl{font-size:14px;color:var(--soft);margin-top:8px}
+#leg{display:flex;background:linear-gradient(var(--soft),var(--soft)) 0 10px/100% 1px no-repeat;font-size:13px;margin-top:12px}#leg span{flex:1;border-top:10px solid;padding-top:3px}.kl{font-size:14px;color:var(--soft);margin-top:8px}
 </style></head><body>
 <header><svg id="ridge" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#4f8be2" d="M0 190 90 120 150 150 260 40 330 105 390 70 480 150 590 30 660 95 730 60 840 150 920 105 1000 160V400H0Z"/><path fill="#2f6fd3" d="M0 270C120 210 190 250 300 200S480 260 600 205 820 250 1000 215V400H0Z"/><path fill="#17509f" d="M0 335C160 285 300 325 470 290S800 325 1000 285V400H0Z"/></svg>
 <div class="w"><h1 id="head">Hakuba</h1><p id="sub">Weer ophalen…</p><div id="bars" class="g"></div></div></header>
@@ -41,7 +41,7 @@ footer{font-size:14px;color:var(--soft);padding-block:20px 40px}footer a{color:i
 <p id="rt"></p><div class="rc"><button id="pl" type="button">Afspelen</button><input id="sl" type="range" min="0" max="0" value="0" aria-label="Tijdstip van de radar"></div>
 <div class="rc"><button id="z10" type="button" aria-pressed="true">Vallei</button><button id="z8" type="button" aria-pressed="false">Regio</button></div>
 <div id="rb" aria-hidden="true"></div><div id="rl"><span>Nu</span><span>+30 min</span><span>+1 uur</span></div>
-<div id="leg"><span style="border-color:#c9c9f0">&lt;1</span><span style="border-color:#a0d2ff">1–5</span><span style="border-color:#218cff">5–10</span><span style="border-color:#0041ff">10–20</span><span style="border-color:#faf500">20+</span></div><p class="kl">Neerslag in mm per uur. Bij vorst is 1 mm ongeveer 1 cm sneeuw. In de bergen kan de radar lichte sneeuw missen.</p></section>
+<div id="leg"><span style="border-color:#f2f2ff">&lt;1</span><span style="border-color:#a0d2ff">1–5</span><span style="border-color:#218cff">5–10</span><span style="border-color:#0041ff">10–20</span><span style="border-color:#faf500">20+</span></div><p class="kl">Neerslag in mm per uur. Bij vorst is 1 mm ongeveer 1 cm sneeuw. In de bergen kan de radar lichte sneeuw missen.</p></section>
 <section id="wx"><h2>Weer komende 5 dagen</h2><div id="wd"></div></section>
 
 <p id="note"></p><details id="ld"><summary id="ls"></summary><ul id="lifts"></ul></details>
