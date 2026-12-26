@@ -1,5 +1,5 @@
 """Leest sneeuwhoogte en liftstatus van hakubavalley.com en schrijft site/data.json."""
-import datetime as dt, html, json, os, re, sys, time, urllib.request
+import datetime as dt, html, json, os, re, sys, time, urllib.parse, urllib.request
 BASE = os.environ.get("HV_BASE", "https://www.hakubavalley.com/en/weather_en/")
 IDS = "happo goryu hakuba47 tsugaike iwatake cortina norikura sanosaka kashimayari jiigatake".split()
 DATE = re.compile(r"(20\d\d)/(\d\d)/(\d\d)\s+(\d\d:\d\d)")
@@ -78,9 +78,17 @@ def main():
     for i in IDS:
         prev = old.get(i, {})
         try:
-            r = parse(get(f"{BASE}detail_{i}_en/")); r["checked"] = now; r["status"] = st.get(i)
+            page = get(f"{BASE}detail_{i}_en/"); r = parse(page); r["checked"] = now; r["status"] = st.get(i)
             n = sum(l["s"] in ("OPEN", "OPERATION SLOWED") for l in r.get("lifts", []))
             same = prev.get("peakDay") == now[:10]
+            m = re.search(r'(?s)<a\b[^>]*href="([^"]+)"[^>]*>(?:(?!</a>).)*?SLOPE MAP', page)
+            if m:
+                r["map"] = urllib.parse.quote(html.unescape(m[1]), safe=":/?&=%#+")
+            # laatste skidag met open liften, voor het advies in de vroege ochtend
+            if not same and prev.get("peak"):
+                r.update(lastPeak=prev["peak"], lastPeakDay=prev.get("peakDay"))
+            elif prev.get("lastPeak"):
+                r.update(lastPeak=prev["lastPeak"], lastPeakDay=prev.get("lastPeakDay"))
             r.update(open=n, total=len(r.get("lifts", [])), peakDay=now[:10], since=prev.get("since", now) if same else now, peak=max(n, prev.get("peak", 0) if same else 0))
             res[i] = r; good += 1
         except Exception as e:
