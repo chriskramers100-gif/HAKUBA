@@ -133,6 +133,11 @@ body:not([data-t=vandaag]) #tk{margin-bottom:0}body:not([data-t=vandaag]) #ridge
 #zk{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px 10px;font-size:13px;color:var(--soft);margin-top:14px}#zk span{display:flex;align-items:center;gap:7px}#zk svg{width:22px}
 #hr .z{display:block;font-size:13px}#hr .z3{font-weight:700;color:light-dark(#a02a19,#ffab94)}
 </style>
+<style>
+/* metingen van de weerdienst */
+#vd{background:linear-gradient(160deg,var(--card),var(--card2));border-radius:4px;box-shadow:var(--up);padding:18px 16px;margin-bottom:22px}#vd h2::before{content:"測" / ""}#vt{margin-block:8px 14px}
+#vg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}#vg div{border-top:1px solid var(--rim);padding-top:10px}#vg b{display:block;font:800 22px/1.2 var(--mincho)}#vg span{display:block;line-height:1.4;font-size:13px;color:var(--soft)}
+</style>
 </head><body>
 <header><svg id="ridge" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
 <linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--k8,#fbf8f0)"/><stop offset="1" stop-color="var(--k17,#c3d0e0)"/></linearGradient>
@@ -148,6 +153,7 @@ body:not([data-t=vandaag]) #tk{margin-bottom:0}body:not([data-t=vandaag]) #ridge
 <section id="zi"><h2>Zicht op de berg</h2><p id="zt"></p><div id="zs" role="img"></div><div id="zk" aria-hidden="true"></div><p class="kl">Inschatting uit verwachte sneeuwval, lage bewolking, mist en wind. Boven in een wolk kan het zicht ineens weg zijn; kijk ook bij Live beeld.</p></section>
 <p id="wind" role="status" hidden></p>
 <div id="now"></div>
+<section id="vd" hidden><h2>Gemeten in het dal</h2><p id="vt"></p><div id="vg"></div><p class="kl">Echte metingen van de Japanse weerdienst, elke 10 minuten; sneeuwhoogte elk uur. Op de berg is het meestal kouder en ligt er meer sneeuw.</p></section>
 <button id="rm" class="go" type="button"><b>Radar</b><span id="rmt">Radar laden…</span></button>
 <section id="cam"><h2>Live beeld</h2><p id="cn" class="kl"></p><div id="cl"></div></section>
 <section id="info"><h2 id="ih">Liften</h2><p id="note"></p><details id="ld"><summary id="ls"></summary><ul id="lifts"></ul></details><div class="two"><a class="off" id="off">Officiële pagina</a><a class="off alt" id="pm" hidden>Pistekaart</a></div><p id="msg" role="status"></p></section></div>
@@ -160,7 +166,7 @@ body:not([data-t=vandaag]) #tk{margin-bottom:0}body:not([data-t=vandaag]) #ridge
 <div data-tab="verwachting" hidden><section id="hx"><h2>Per uur</h2><p class="kl">Japanse tijd, wind in Bft (windkracht). Rood: stoten van 50 km/u of meer. Onderaan het zicht op de berg.</p><div id="hr" tabindex="0" role="region" aria-label="Verwachting per uur"></div></section>
 <section id="wx"><h2>Komende 7 dagen</h2><div id="wd"></div></section></div>
 <div data-tab="gebieden" hidden><div class="so"><h2>Alle gebieden</h2><label>Sorteer op <select id="sort"><option value="beste">Beste keuze</option><option value="diepte">Sneeuwhoogte</option><option value="verwacht">Verwachte sneeuw</option><option value="liften">Open liften</option></select></label></div><div id="list"></div></div>
-<footer><p>Weergegevens: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), berekend door een weermodel. Sneeuwhoogte, dagsneeuwval en liften: <a href="https://www.hakubavalley.com/en/weather_en/">Hakuba Valley</a>, zoals gemeld door de gebieden. Radar: <a href="https://www.jma.go.jp/bosai/nowc/">Japan Meteorological Agency</a>, bewerkt tot kaartbeeld. Webcams: de gebieden, gemeente Hakuba en Otari, via YouTube. Kaart: <a href="https://maps.gsi.go.jp/development/ichiran.html">GSI Japan</a>. Per piste is er geen officiële lijst; de liften laten zien welke delen draaien.</p></footer></main>
+<footer><p>Weergegevens: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), berekend door een weermodel. Sneeuwhoogte, dagsneeuwval en liften: <a href="https://www.hakubavalley.com/en/weather_en/">Hakuba Valley</a>, zoals gemeld door de gebieden. Radar: <a href="https://www.jma.go.jp/bosai/nowc/">Japan Meteorological Agency</a>, bewerkt tot kaartbeeld. Metingen in het dal: <a href="https://www.jma.go.jp/bosai/amedas/">Japan Meteorological Agency (AMeDAS)</a>. Webcams: de gebieden, gemeente Hakuba en Otari, via YouTube. Kaart: <a href="https://maps.gsi.go.jp/development/ichiran.html">GSI Japan</a>. Per piste is er geen officiële lijst; de liften laten zien welke delen draaien.</p></footer></main>
 <nav id="nav" aria-label="Onderdelen"><a href="#vandaag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 10 7l4 7 2-3 5 9Z"/></svg>Vandaag</a><a href="#radar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/></svg>Radar</a><a href="#verwachting"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Verwachting</a><a href="#gebieden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Gebieden</a></nav>
 <script>{
 const $=i=>document.getElementById(i),R=[['happo','Happo-One',36.703,137.838,1400],['goryu','Goryu',36.663,137.823,1400],['hakuba47','Hakuba47',36.672,137.826,1300],['tsugaike','Tsugaike',36.76,137.872,1400],['iwatake','Iwatake',36.722,137.852,1200],['cortina','Cortina',36.785,137.885,1200],['norikura','Norikura Onsen',36.778,137.88,1100],['sanosaka','Sanosaka',36.637,137.845,1000],['kashimayari','Kashimayari',36.6,137.815,1200],['jiigatake','Jiigatake',36.56,137.82,1000]];
@@ -211,7 +217,7 @@ const draw=()=>{const o=O.resorts?.[sel];const r=R.find(r=>r[0]===sel),c=C[sel]&
  $('hr').innerHTML=H.time.slice(i0,i0+36).map((t,k)=>{const i=i0+k,g=H.wind_gusts_10m[i],n=t.slice(11,13)==='00';return`<div${n?' class="nd"':''}><b>${n?dn(t.slice(0,10),{weekday:'short'}):t.slice(11,16)}</b><svg viewBox="0 0 46 46" aria-hidden="true">${ni(+t.slice(11,13),WX(H.weather_code?.[i])[1])}</svg><strong>${H.temperature_2m[i]==null?'–':Math.round(H.temperature_2m[i])+'°'}</strong>${hc(H.snowfall[i])} cm<br><em${g>=50?' class="hv"':''}>${bf(H.wind_speed_10m?.[i])??'–'} Bft</em>${(z=>z?`<span class="z z${z.l}">${ZW[z.l]}</span>`:'')(zicht(H,i))}</div>`}).join('');
  // Eén cijfer voor verse sneeuw: de melding van het gebied als die van de laatste 24 uur is, anders het model.
  const vers=o?.fresh!=null&&o.t&&Date.now()-Date.parse(o.t.replace(' ','T')+':00+09:00')<864e5;
- $('now').innerHTML=[o?.depth!=null?['Sneeuwhoogte, gemeld door het gebied',o.depth+' cm']:['Sneeuwdek volgens het weermodel',c.dep==null?'–':Math.round(c.dep*100)+' cm'],vers?[`Verse sneeuw, ${ago(o.t)} gemeld. Weermodel: ${cm(c.f)}`,o.fresh+' cm']:['Verse sneeuw in 24 uur, volgens het weermodel',cm(c.f)],['Nu op de berg',c.t==null?'–':Math.round(c.t)+' °C'],[c.g==null?'Wind nu':`Wind nu, stoten tot ${Math.round(c.g)} km/u`,c.v==null?'–':'Kracht '+bf(c.v)]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}
+ $('now').innerHTML=[o?.depth!=null?['Sneeuwhoogte, gemeld door het gebied',o.depth+' cm']:['Sneeuwdek volgens het weermodel',c.dep==null?'–':Math.round(c.dep*100)+' cm'],vers?[`Verse sneeuw, ${ago(o.t)} gemeld. Weermodel: ${cm(c.f)}`,o.fresh+' cm']:['Verse sneeuw in 24 uur, volgens het weermodel',cm(c.f)],['Nu op de berg, volgens het weermodel',c.t==null?'–':Math.round(c.t)+' °C'],[c.g==null?'Wind op de berg':`Wind op de berg, stoten tot ${Math.round(c.g)} km/u`,c.v==null?'–':'Kracht '+bf(c.v)]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}
  else{$('sub').textContent=busy?'Weer ophalen…':'Nog geen weergegevens.';for(const i of['bars','lab','now','wd','hr'])$(i).innerHTML=''}
  const HZ=C[sel]?.j.hourly,Z=HZ?zdag(HZ,P.d):[],Zr=Z.filter(z=>!P.nu||z.h>=hr());$('zi').hidden=!Zr.length;
  if(Zr.length){const nu=P.nu&&Z.find(z=>z.h===hr()),m=Math.min(...Zr.map(z=>z.l)),q=zig(Zr),wy=Zr.filter(z=>z.l===Math.max(...Zr.map(z=>z.l)))[0].y;let b=null,k=null;for(const z of Zr){if(z.l!==m){k=null;continue}if(!k)k=[z.h,z.h];else k[1]=z.h;if(!b||k[1]-k[0]>b[1]-b[0])b=[...k]}
@@ -229,7 +235,7 @@ const draw=()=>{const o=O.resorts?.[sel];const r=R.find(r=>r[0]===sel),c=C[sel]&
  $('lifts').innerHTML=(o?.lifts||[]).map(l=>`<li class="${/^OP/.test(l.s)?'on':''}"><span>${E(l.n)}</span><span>${E(NL[l.s]||l.s)}</span></li>`).join('');
  $('off').href=`https://www.hakubavalley.com/en/weather_en/detail_${sel}_en/`;
  const pm=/^https:\/\/www\.hakubavalley\.com\//.test(o?.map||'');$('pm').hidden=!pm;if(pm)$('pm').href=o.map;
- cams();
+ cams();dal();
  const K={beste:a=>a.score,diepte:a=>a.o?.depth,verwacht:a=>a.c?.sum,liften:a=>a.l}[sort];
  $('sort').value=sort;$('list').innerHTML=[...A].sort((a,b)=>fav.includes(b.id)-fav.includes(a.id)||(K(b)??-99)-(K(a)??-99)).map(a=>{const f=fav.includes(a.id),u=up(a.o);return`<div class="row"><button type="button" data-id="${a.id}" aria-pressed="${a.id===sel}"><b>${nm(a.id)}</b><div class="m"><span><b>${cm(a.o?.depth)}</b>ligt er nu</span><span><b>${cm(a.c?.sum)}</b>in 7 dagen</span><span><b>${a.o?.total&&u!=null?u+' / '+a.o.total:'–'}</b>liften vandaag</span></div></button><button type="button" class="st" data-fav="${a.id}" aria-pressed="${f}" aria-label="${nm(a.id)} ${f?'uit':'bij'} favorieten">${STAR}</button></div>`}).join('')};
 // Webcams: een stream start pas na een tik en er speelt er maximaal een tegelijk.
@@ -266,7 +272,20 @@ const clock=()=>{sunDay();const now=Date.now(),n=jst(),m=+n.slice(11,13)*60+ +n.
  $('dt').textContent=`Het is ${t} in Hakuba: ${ph.toLowerCase()}. De zon is op van ${mm(rise)} tot ${mm(set)}. Nog ${dur(nx[0])} tot ${nx[1]}.`;
  $('ds').setAttribute('aria-label',`Verloop van de dag, nu ${t}. Zon op om ${mm(rise)}, onder om ${mm(set)}.`);
  const L=new Date(now),lt=mm(L.getHours()*60+L.getMinutes());$('nl').textContent=lt===t?'':`; bij jou is het ${lt}`};
-const pick=id=>{sel=id;put('sel',sel);draw();if(F.length){map();text(++rid)}};
+// Metingen van de weerdienst (JMA, AMeDAS). Otari meet alleen sneeuw en neerslag; temperatuur en wind komen dan van Hakuba.
+const AB='https://www.jma.go.jp/bosai/amedas/data/',ST={48141:['Hakuba',701],48097:['Otari',553],48191:['Omachi',783]},stOf=id=>['cortina','norikura'].includes(id)?[48097,48141]:['kashimayari','jiigatake'].includes(id)?[48191]:[48141];
+let AM=get('ame',{}),mBusy=new Set();
+const last=(P,k)=>{for(const t of Object.keys(P).sort().reverse()){const v=P[t][k];if(v&&v[0]!=null&&v[1]===0)return{v:v[0],t:`${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}T${t.slice(8,10)}:${t.slice(10,12)}`}}return null};
+const meet=async()=>{for(const k of stOf(sel)){if(mBusy.has(k)||Date.now()-(AM[k]?.at||0)<5*6e4)continue;mBusy.add(k);
+  try{const F=u=>fetch(AB+u,{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw 0;return r}),n=(await(await F('latest_time.txt')).text()).trim(),base=Date.parse(n.slice(0,19)+'Z'),blk=b=>{const s=new Date(base-b*108e5).toISOString();return`point/${k}/${s.slice(0,10).replace(/-/g,'')}_${String(Math.floor(s.slice(11,13)/3)*3).padStart(2,'0')}.json`};
+   let P={};for(const b of[0,1]){try{P={...await(await F(blk(b))).json(),...P}}catch(e){if(b)break}if(last(P,'snow')&&(k===48097||last(P,'temp')))break}
+   if(Object.keys(P).length)AM[k]={at:Date.now(),x:Object.fromEntries(['snow','snow24h','temp','wind','precipitation1h'].map(q=>[q,last(P,q)]))},put('ame',AM)}catch{}
+  mBusy.delete(k);dal()}};
+const dal=()=>{const S=stOf(sel),vers=x=>x&&Date.now()-Date.parse(x.t+':00+09:00')<3*36e5?x:null,q=(k,f)=>vers(AM[k]?.x?.[f]),a=S[0],b=S[1]||a,s=q(a,'snow'),n=q(a,'snow24h'),p=q(a,'precipitation1h'),t=q(b,'temp'),w=q(b,'wind'),in_=b===a?'':' in '+ST[b][0],dc=v=>v.toLocaleString('nl-NL');
+ $('vd').hidden=!(s||p||t||w);if($('vd').hidden)return;
+ $('vt').textContent=`Meetstation ${ST[a][0]}, op ${ST[a][1]} m hoogte.${b===a?'':` Temperatuur en wind komen van station ${ST[b][0]} (${ST[b][1]} m).`}`;
+ $('vg').innerHTML=[[s?s.v+' cm':'–','Sneeuwhoogte'+(s?` om ${s.t.slice(11)}`:'')+(n?`, ${n.v} cm gevallen in 24 uur`:'')],[t?dc(t.v)+' °C':'–',`Temperatuur${in_}${t?` om ${t.t.slice(11)}`:''}`],[w?'Kracht '+bf(w.v*3.6):'–',`Wind${in_}${w?` om ${w.t.slice(11)}`:''}`],[p?dc(p.v)+' mm':'–','Neerslag in het uur'+(p?` tot ${p.t.slice(11)}`:'')]].map(([x,y])=>`<div><b>${x}</b><span>${y}</span></div>`).join('')};
+const pick=id=>{sel=id;put('sel',sel);draw();meet();if(F.length){map();text(++rid)}};
 const TABS=['vandaag','radar','verwachting','gebieden'];
 const tab=()=>{const h=location.hash.slice(1),t=TABS.includes(h)?h:'vandaag',nw=document.body.dataset.t!==t;document.body.dataset.t=t;document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);document.querySelectorAll('#nav a').forEach(e=>e.hash==='#'+t?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));if(nw)scrollTo(0,0);if(t!=='vandaag'&&cp){cp=null;cams(true)}if(t==='radar'){if(F.length)map()}else stop()};
 const load=async()=>{if(busy)return;busy=true;$('msg').textContent='Nieuwste weer ophalen…';
@@ -308,6 +327,6 @@ setInterval(()=>{if(seen&&!document.hidden&&Date.now()-rAt>29e4)radar()},6e4);
 let mw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==mw&&F.length){mw=innerWidth;map()}});
 // diepte: verre bergen schuiven langzamer mee
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const G=[...document.querySelectorAll('#ridge g')];let q=0;addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const y=Math.min(scrollY,500);for(const g of G)g.style.transform=`translateY(${y*g.dataset.p}px)`})},{passive:true})}
-tab();clock();setInterval(clock,15e3);draw();load();setInterval(load,18e5);addEventListener('online',load);
+tab();clock();setInterval(clock,15e3);draw();load();setInterval(load,18e5);addEventListener('online',load);meet();setInterval(()=>{if(!document.hidden)meet()},6e4);addEventListener('online',meet);document.addEventListener('visibilitychange',()=>{if(!document.hidden)meet()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;clock();if(Date.now()-(C[sel]?.at||0)>6e5)load();if(seen&&Date.now()-rAt>29e4)radar()});
 }</script></body></html>
