@@ -1,20 +1,13 @@
-import json,re,urllib.request as u,urllib.error
-def g(q,n=3000000):
-    try:
-        with u.urlopen(u.Request(q,headers={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) hakuba-app','Accept-Language':'en'}),timeout=30) as r:return r.status,r.read(n).decode('utf-8','replace')
-    except urllib.error.HTTPError as e:return e.code,''
-    except Exception as e:return 0,str(e)[:80]
-p=lambda *a:print('@@',*a)
-
-for v in ['OCg2s_pgl0Q','p7wHPjWmDSc','4F0Y_9SO3-0','XY9csaIZJsc']:
-    s,b=g(f'https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={v}');p(v,s,b[:400])
-s,h=g('https://www.happo-one.jp/gelande/livecamera')
-for m in re.finditer(r'<iframe[^>]*>|youtu[^"\'\s<]{0,120}|<img[^>]*(?:cam|live)[^>]*>|src="[^"]*(?:live|cam)[^"]*"',h):p('happo',m[0][:230])
-s,h=g('http://www.jiigatake.com/')
-for m in re.finditer(r'live_stream[^"\'\s<]{0,120}',h):p('jii',m[0],'<<',re.sub(r'\s+',' ',re.sub(r'<[^>]*>?',' ',h[max(0,m.start()-900):m.start()]))[-90:])
-s,h=g('https://www.hakunori.com/')
-for m in re.finditer(r'[^"\']*(?:livecam|live|camera)[^"\']*',h):p('nori',m[0][:160].replace('\n',' '))
-s,h=g('https://www.hgp.co.jp/cortina/ski/live/')
-for m in re.finditer(r'<(?:iframe|img|video|source|script)[^>]*>',h):p('cor',m[0][:200])
-s,h=g('https://www.vill.hakuba.nagano.jp/livecam/list.php?id=5')
-for m in re.finditer(r'youtube[^"\'\s<]{0,80}',h):p('vill',m[0])
+import json,urllib.request as u,urllib.error,time
+def g(m,v):
+    q=f"https://api.open-meteo.com/v1/forecast?latitude=36.703,36.76,36.637&longitude=137.838,137.872,137.845&elevation=1400,1400,1000&hourly={v}&timezone=Asia%2FTokyo&forecast_days=3"+(f"&models={m}" if m else "")
+    try:return json.load(u.urlopen(q,timeout=40))
+    except urllib.error.HTTPError as e:return e.read()[:200]
+V="visibility,cloud_cover,cloud_cover_low,cloud_cover_mid,relative_humidity_2m,snowfall,weather_code,wind_speed_10m,is_day,freezing_level_height"
+for m in ["","jma_seamless","gfs_seamless","ecmwf_ifs","icon_seamless"]:
+    J=g(m,V);print("@@",m or "best")
+    if isinstance(J,bytes):print("@@",J);continue
+    for j in J[:2]:
+        h=j["hourly"]
+        for k in V.split(","):print("@@  ",k,[h[k][i] for i in range(6,42,3)])
+    time.sleep(2)
