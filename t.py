@@ -1,12 +1,9 @@
-import json,urllib.request as u
-def g(q):
-    with u.urlopen(u.Request(q,headers={'User-Agent':'Mozilla/5.0 hakuba-app'}),timeout=40) as x:return x.read()
-B='https://www.jma.go.jp/bosai/amedas/data/'
-l=g(B+'latest_time.txt').decode().strip();print('@@ latest',l)
-d=l[:10].replace('-','');h=int(l[11:13])
-for k in ('48141','48097'):
-    for b in range(0,h//3*3+1,3):
-        try:P=json.loads(g(B+f'point/{k}/{d}_{b:02d}.json'))
-        except Exception as e:print('@@',k,b,e);continue
-        for t,v in P.items():
-            if t[10:12]=='00':print('@@',k,t[8:12],{a:c for a,c in v.items() if 'snow' in a.lower() or a in('temp','wind','precipitation1h')})
+import urllib.request as u,urllib.error,re,time
+S=u.urlopen('https://chriskramers100-gif.github.io/HAKUBA/').read().decode()
+q=re.search(r'&hourly=[^`]+',S)[0]
+for la,lo,el in((36.703,137.838,1400),(36.785,137.885,1200)):
+    l=f'https://api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&elevation={el}'+q
+    try:
+        with u.urlopen(l,timeout=30) as r:b=r.read();print('@@',r.status,len(b),r.headers.get('access-control-allow-origin'))
+    except urllib.error.HTTPError as e:print('@@',e.code,e.read()[:300])
+    except Exception as e:print('@@',e)
