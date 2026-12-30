@@ -47,7 +47,7 @@ def parse(page):
                        cond=next((r[col["condition"]] for r in body if col["condition"] is not None and r[col["condition"]]), None), t=when)
         elif "lift name" in head and "lifts" not in out:
             out["lifts"] = [{"n": r[0], "s": r[1].upper()} for r in rows[1:]
-                            if len(r) >= 2 and r[1] and not re.search(r"(Night|Sunrise) Ski", r[0])]
+                            if len(r) >= 2 and r[0] and r[1] and not re.search(r"(Night|Sunrise) Ski", r[0])]
             out["lt"] = when
     if "depth" not in out and not out.get("lifts"):
         raise ValueError("geen tabellen herkend")
