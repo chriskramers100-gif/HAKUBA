@@ -120,6 +120,34 @@ def webcams(old):
         time.sleep(float(os.environ.get("PAUSE", "2")) / 4)
     return out
 
+# Reserve voor de app: als de telefoon Open-Meteo niet kan bereiken, leest hij site/weer.json.
+UUR = "temperature_2m,snowfall,snow_depth,wind_gusts_10m,wind_speed_10m,weather_code,cloud_cover_low"
+DAG = "weather_code,rain_sum,snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,wind_speed_10m_max"
+
+def weather():
+    """Haalt het weer voor alle gebieden in een keer op; lukt dat niet, dan blijft de vorige reserve staan."""
+    try:
+        # dezelfde plekken als de app zelf gebruikt
+        plek = {m[0]: m[1:] for m in re.findall(r"\['(\w+)','[^']+',([\d.]+),([\d.]+),(\d+)\]", open("site/index.html", encoding="utf-8").read())}
+        la, lo, el = (",".join(plek[i][k] for i in IDS) for k in range(3))
+        q = (f"https://api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&elevation={el}&hourly={UUR}&daily={DAG}"
+             "&timezone=Asia%2FTokyo&past_days=2&forecast_days=8")
+        try:
+            js = json.loads(get(q))
+        except Exception as e:
+            print("Weer, tweede poging:", e); time.sleep(20); js = json.loads(get(q))
+        if len(js) != len(IDS) or not all(len(j["hourly"]["time"]) > 100 for j in js):
+            raise ValueError("onvolledig antwoord")
+        out = {"at": int(time.time() * 1000), "w": {i: {"hourly": j["hourly"], "daily": j["daily"]} for i, j in zip(IDS, js)}}
+        print("Weer opgehaald")
+    except Exception as e:
+        print("Weer mislukt:", e)
+        try:
+            out = json.loads(get(os.environ["OLD_DATA"].replace("data.json", "weer.json")))
+        except Exception as e2:
+            print("Geen vorige reserve:", e2); return
+    json.dump(out, open("site/weer.json", "w"), separators=(",", ":"))
+
 def main():
     old = {}; cams = {}
     try:
@@ -162,4 +190,5 @@ def main():
     print(good, "van", len(IDS), "gebieden bijgewerkt")
 
 if __name__ == "__main__":
+    weather()
     main()

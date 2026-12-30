@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 21-23,0-9 * * *"   # elk uur van 06:17 tot 18:17 in Japan
+    - cron: "17 11,14,17,19 * * *"     # 's avonds en 's nachts een paar keer, voor het weer
 permissions:
   contents: read
   pages: write
